@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>MGM29 Finance V0.2</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+:root{
+
+--bg:#080f18;
+
+--card:#111e2c;
+
+--text:#f1f5f9;
+
+--muted:#94a3b8;
+
+--border:#263647;
+
+--green:#10b981;
+
+--red:#fb7185;
+
+}
+
+body.light{
+
+--bg:#eef3f8;
+
+--card:#ffffff;
+
+--text:#142235;
+
+--muted:#526477;
+
+--border:#d6e0e9;
+
+--red:#be123c;
+
+}
+
+body{
+
+margin:0;background:var(--bg);
+
+color:var(--text);
+
+font-family:Arial,sans-serif;
+
+}
+
+main{max-width:1000px;margin:auto;padding:20px}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+h1{font-size:25px;margin:0}
+
+h2{font-size:18px;margin-top:0}
+
+.green{color:var(--green)}
+
+.red{color:var(--red)}
+
+small,p,label{color:var(--muted)}
+
+.card{
+
+background:var(--card);
+
+border:1px solid var(--border);
+
+border-radius:20px;padding:20px;
+
+margin:14px 0;
+
+}
+
+.balance{
+
+background:linear-gradient(120deg,#065f46,#123b39);
+
+color:white;border-radius:22px;
+
+padding:25px;margin-top:18px;
+
+}
+
+.balance small{color:#bbf7d0}
+
+.amount{font-size:32px;font-weight:bold;margin:12px 0}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.grid .card{margin:12px 0 0}
+
+.value{font-size:22px;font-weight:bold;margin-top:12px}
+
+input,select,button{
+
+font:inherit;border-radius:10px;padding:12px;
+
+}
+
+input,select{
+
+width:100%;background:var(--bg);
+
+color:var(--text);border:1px solid var(--border);
+
+margin:6px 0 12px;
+
+}
+
+button{
+
+border:0;background:var(--green);
+
+color:#052e24;font-weight:bold;cursor:pointer;
+
+}
+
+.secondary{
+
+background:var(--card);color:var(--text);
+
+border:1px solid var(--border);
+
+}
+
+.full{width:100%}
+
+.bar{
+
+height:9px;border-radius:10px;
+
+background:var(--border);overflow:hidden;
+
+margin:8px 0 18px;
+
+}
+
+.fill{height:100%;border-radius:10px}
+
+.chart{
+
+width:165px;height:165px;
+
+border-radius:50%;margin:15px auto;
+
+display:grid;place-items:center;
+
+}
+
+.hole{
+
+width:120px;height:120px;border-radius:50%;
+
+background:var(--card);display:grid;
+
+place-content:center;text-align:center;
+
+font-weight:bold;
+
+}
+
+.transaction{
+
+padding:15px 0;border-bottom:1px solid var(--border);
+
+display:flex;justify-content:space-between;
+
+align-items:center;gap:10px;flex-wrap:wrap;
+
+}
+
+.transaction button{font-size:12px;padding:8px}
+
+.transaction small{display:block;margin-top:6px}
+
+nav{
+
+position:sticky;bottom:0;
+
+background:var(--card);
+
+border-top:1px solid var(--border);
+
+display:flex;justify-content:space-around;
+
+padding:14px 4px;
+
+}
+
+nav a{color:var(--text);text-decoration:none;font-size:13px}
+
+footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
+
+section{scroll-margin-top:15px}
+
+@media(max-width:400px){
+
+main{padding:12px}
+
+.value{font-size:18px}
+
+h1{font-size:21px}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<main id="inicio">
+
+<header>
+
+<h1>MGM<span class="green">29</span> FINANCE</h1>
+
+<button class="secondary" id="theme">☀</button>
+
+</header>
+
+<p>Seu dinheiro. Seu controle. Seu futuro.</p>
+
+<small>V0.2 PREMIUM • PROTÓTIPO DE TESTE</small>
+
+<div class="card">
+
+<label for="month">Período selecionado</label>
+
+<input type="month" id="month">
+
+</div>
+
+<div class="balance">
+
+<small>Saldo do mês</small>
+
+<div class="amount" id="balance">R$ 0,00</div>
+
+<div id="saving"></div>
+
+</div>
+
+<div class="grid">
+
+<div class="card">
+
+<small>↙ Receitas</small>
+
+<div class="value green" id="income"></div>
+
+</div>
+
+<div class="card">
+
+<small>↗ Despesas</small>
+
+<div class="value red" id="expense"></div>
+
+</div>
+
+</div>
+
+<section class="card" id="intelligence">
+
+<h2 class="green">✦ MGM29 Intelligence</h2>
+
+<p id="insight"></p>
+
+<small>Análise automática baseada nos seus registros.</small>
+
+</section>
+
+<section class="card" id="gastos">
+
+<h2>Despesas por categoria</h2>
+
+<div class="chart" id="chart">
+
+<div class="hole" id="chartTotal"></div>
+
+</div>
+
+<div id="categories"></div>
+
+</section>
+
+<section class="card">
+
+<h2>Meios de pagamento</h2>
+
+<div id="payments"></div>
+
+</section>
+
+<section class="card" id="adicionar">
+
+<h2 id="formTitle">Nova transação</h2>
+
+<form id="form">
+
+<label>Descrição</label>
+
+<input id="description" placeholder="Ex: Supermercado" required maxlength="100">
+
+<label>Valor em reais</label>
+
+<input id="amount" type="number" min="0.01" max="100000000" step="0.01" placeholder="0,00" required>
+
+<label>Data</label>
+
+<input id="date" type="date" required>
+
+<label>Tipo</label>
+
+<select id="type">
+
+<option value="expense">Despesa</option>
+
+<option value="income">Receita</option>
+
+</select>
+
+<label>Categoria</label>
+
+<select id="category">
+
+<option>Mercado</option>
+
+<option>Alimentação</option>
+
+<option>Lanches</option>
+
+<option>Combustível</option>
+
+<option>Transporte</option>
+
+<option>Moradia</option>
+
+<option>Saúde</option>
+
+<option>Educação</option>
+
+<option>Lazer</option>
+
+<option>Compras</option>
+
+<option>Investimentos</option>
+
+<option>Salário</option>
+
+<option>Outros</option>
+
+</select>
+
+<label>Meio de pagamento</label>
+
+<select id="payment">
+
+<option>Pix</option>
+
+<option>Cartão de crédito</option>
+
+<option>Cartão de débito</option>
+
+<option>Dinheiro</option>
+
+<option>Transferência</option>
+
+<option>Boleto</option>
+
+</select>
+
+<button class="full" id="submit">+ Adicionar transação</button>
+
+<button type="button" class="secondary full" id="cancel" hidden>Cancelar edição</button>
+
+</form>
+
+</section>
+
+<section class="card" id="historico">
+
+<h2>Histórico de transações</h2>
+
+<div id="history"></div>
+
+</section>
+
+<footer>
+
+MGM29 Finance © 2026<br>
+
+Dados de teste • Sem conexão bancária
+
+</footer>
+
+</main>
+
+<nav>
+
+<a href="#inicio">⌂ Início</a>
+
+<a href="#gastos">◉ Gastos</a>
+
+<a href="#adicionar">＋ Adicionar</a>
+
+<a href="#historico">☷ Histórico</a>
+
+</nav>
+
+<script>
+
+const $=id=>document.getElementById(id);
+
+const money=n=>n.toLocaleString('pt-BR',{
+
+style:'currency',currency:'BRL'
+
+});
+
+const now=new Date();
+
+const today=now.getFullYear()+'-'+
+
+String(now.getMonth()+1).padStart(2,'0')+'-'+
+
+String(now.getDate()).padStart(2,'0');
+
+const key='mgm29_finance_v02';
+
+const colors=['#10b981','#60a5fa','#a78bfa',
+
+'#f59e0b','#fb7185','#22d3ee','#84cc16'];
+
+let editing=null;
+
+let transactions=[
+
+{id:'1',description:'Salário de exemplo',amount:5000,type:'income',category:'Salário',payment:'Transferência',date:today},
+
+{id:'2',description:'Supermercado',amount:450,type:'expense',category:'Mercado',payment:'Pix',date:today},
+
+{id:'3',description:'Gasolina',amount:200,type:'expense',category:'Combustível',payment:'Cartão de crédito',date:today}
+
+];
+
+try{
+
+const saved=localStorage.getItem(key);
+
+if(saved){
+
+const parsed=JSON.parse(saved);
+
+if(Array.isArray(parsed))transactions=parsed;
+
+}
+
+if(localStorage.getItem('mgm29_theme')==='light'){
+
+document.body.classList.add('light');
+
+}
+
+}catch(e){}
+
+$('month').value=today.slice(0,7);
+
+$('date').value=today;
+
+function save(){
+
+try{
+
+localStorage.setItem(key,JSON.stringify(transactions));
+
+}catch(e){
+
+alert('Não foi possível salvar os dados neste navegador.');
+
+}
+
+}
+
+function sum(items){
+
+return items.reduce((total,t)=>total+Math.round(t.amount*100),0)/100;
+
+}
+
+function group(items,field){
+
+const result=new Map();
+
+items.forEach(t=>{
+
+result.set(t[field],(result.get(t[field])||0)+Math.round(t.amount*100));
+
+});
+
+return [...result.entries()].map(([name,cents])=>[name,cents/100]).sort((a,b)=>b[1]-a[1]);
+
+}
+
+function bars(id,groups,total){
+
+const area=$(id);
+
+area.replaceChildren();
+
+if(!groups.length){
+
+area.textContent='Nenhum gasto neste período.';
+
+return;
+
+}
+
+groups.forEach(([name,value],i)=>{
+
+const label=document.createElement('div');
+
+label.textContent=name+' — '+money(value);
+
+const bar=document.createElement('div');
+
+bar.className='bar';
+
+const fill=document.createElement('div');
+
+fill.className='fill';
+
+fill.style.width=(value/total*100)+'%';
+
+fill.style.background=colors[i%colors.length];
+
+bar.append(fill);
+
+area.append(label,bar);
+
+});
+
+}
+
+function render(){
+
+const items=transactions.filter(t=>t.date.slice(0,7)===$('month').value);
+
+const incomes=items.filter(t=>t.type==='income');
+
+const expenses=items.filter(t=>t.type==='expense');
+
+const inc=sum(incomes);
+
+const exp=sum(expenses);
+
+const balance=inc-exp;
+
+$('balance').textContent=money(balance);
+
+$('income').textContent=money(inc);
+
+$('expense').textContent=money(exp);
+
+$('saving').textContent=inc>0?
+
+((balance/inc)*100).toFixed(1)+'% da receita preservada':
+
+'Nenhuma receita registrada';
+
+const cats=group(expenses,'category');
+
+const pays=group(expenses,'payment');
+
+bars('categories',cats,exp);
+
+bars('payments',pays,exp);
+
+let start=0;
+
+const segments=cats.map(([name,value],i)=>{
+
+const end=start+value/exp*100;
+
+const segment=colors[i%colors.length]+' '+start+'% '+end+'%';
+
+start=end;
+
+return segment;
+
+});
+
+$('chart').style.background=segments.length?
+
+'conic-gradient('+segments.join(',')+')':'var(--border)';
+
+$('chartTotal').textContent=money(exp);
+
+let insight='Adicione transações para acompanhar suas finanças.';
+
+if(cats.length){
+
+insight='Sua maior categoria de gastos é '+cats[0][0]+
+
+', com '+money(cats[0][1])+
+
+' ('+(cats[0][1]/exp*100).toFixed(1)+'% das despesas).';
+
+}
+
+if(balance<0){
+
+insight+=' Atenção: suas despesas superam suas receitas.';
+
+}else if(inc>0){
+
+insight+=' Seu saldo neste mês é '+money(balance)+'.';
+
+}
+
+$('insight').textContent=insight;
+
+const history=$('history');
+
+history.replaceChildren();
+
+if(!items.length){
+
+history.textContent='Nenhuma transação neste mês.';
+
+}
+
+items.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(t=>{
+
+const row=document.createElement('div');
+
+row.className='transaction';
+
+const info=document.createElement('div');
+
+const name=document.createElement('strong');
+
+name.textContent=t.description;
+
+const detail=document.createElement('small');
+
+detail.textContent=t.category+' • '+t.payment+' • '+t.date.split('-').reverse().join('/');
+
+info.append(name,detail);
+
+const value=document.createElement('strong');
+
+value.className=t.type==='income'?'green':'red';
+
+value.textContent=(t.type==='income'?'+':'−')+money(t.amount);
+
+const actions=document.createElement('div');
+
+const edit=document.createElement('button');
+
+edit.className='secondary';
+
+edit.textContent='Editar';
+
+edit.onclick=()=>editTransaction(t.id);
+
+const del=document.createElement('button');
+
+del.className='secondary';
+
+del.textContent='Excluir';
+
+del.style.marginLeft='5px';
+
+del.onclick=()=>{
+
+if(confirm('Excluir esta transação?')){
+
+transactions=transactions.filter(x=>x.id!==t.id);
+
+if(editing===t.id)resetForm();
+
+save();
+
+render();
+
+}
+
+};
+
+actions.append(edit,del);
+
+row.append(info,value,actions);
+
+history.append(row);
+
+});
+
+}
+
+function editTransaction(id){
+
+const t=transactions.find(x=>x.id===id);
+
+if(!t)return;
+
+editing=id;
+
+$('description').value=t.description;
+
+$('amount').value=t.amount;
+
+$('date').value=t.date;
+
+$('type').value=t.type;
+
+$('category').value=t.category;
+
+$('payment').value=t.payment;
+
+$('formTitle').textContent='Editar transação';
+
+$('submit').textContent='Salvar alterações';
+
+$('cancel').hidden=false;
+
+$('adicionar').scrollIntoView({behavior:'smooth'});
+
+}
+
+function resetForm(){
+
+editing=null;
+
+$('form').reset();
+
+$('date').value=today;
+
+$('formTitle').textContent='Nova transação';
+
+$('submit').textContent='+ Adicionar transação';
+
+$('cancel').hidden=true;
+
+}
+
+$('cancel').onclick=resetForm;
+
+$('form').addEventListener('submit',e=>{
+
+e.preventDefault();
+
+const amount=Number($('amount').value);
+
+const description=$('description').value.trim();
+
+if(!description||!Number.isFinite(amount)||amount<=0){
+
+alert('Preencha uma descrição e um valor válido.');
+
+return;
+
+}
+
+const t={
+
+id:editing||crypto.randomUUID(),
+
+description:description,
+
+amount:Math.round(amount*100)/100,
+
+date:$('date').value,
+
+type:$('type').value,
+
+category:$('category').value,
+
+payment:$('payment').value
+
+};
+
+if(editing){
+
+transactions=transactions.map(x=>x.id===editing?t:x);
+
+}else{
+
+transactions.unshift(t);
+
+}
+
+$('month').value=t.date.slice(0,7);
+
+save();
+
+resetForm();
+
+render();
+
+});
+
+$('month').onchange=render;
+
+$('theme').onclick=()=>{
+
+document.body.classList.toggle('light');
+
+try{
+
+localStorage.setItem('mgm29_theme',
+
+document.body.classList.contains('light')?'light':'dark');
+
+}catch(e){}
+
+};
+
+render();
+
+</script>
+
+</body>
+
+</html>
